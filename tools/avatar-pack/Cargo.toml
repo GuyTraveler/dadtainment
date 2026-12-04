@@ -1,0 +1,17 @@
+[package]
+name = "avatar-pack"
+version = "0.1.0"
+edition = "2024"
+description = "Packs the CC0 Quaternius characters into the game's compact avatar files (bundled/avatar)"
+license = "Apache-2.0"
+publish = false
+
+# Its own workspace: a small tool, not part of the engine's build.
+[workspace]
+
+[dependencies]
+png = "0.18"
+serde_json = { version = "1", features = ["float_roundtrip"] }
+
+[profile.release]
+strip = true

@@ -1,0 +1,150 @@
+[package]
+name = "dadtainment"
+version = "0.1.2"
+edition = "2024"
+# `cargo run` runs the game (src/bin/francci_chart.rs is a tool).
+default-run = "dadtainment"
+
+[dependencies]
+# Feature list is trimmed to what this 2D game uses (no PBR/3D, scenes,
+# HDR or tonemapping/SMAA lookup tables: they add per-frame systems and
+# startup work) but keeps every flag the multi-platform build depends on:
+#   android-native-activity -> Android's NativeActivity: the app has no Java
+#                              (src/platform/host.rs is the host; Gradle
+#                              only packages the APK, android:hasCode=false)
+#   x11                     -> required for native Linux windowing
+#   webgl2                  -> required for the browser/WASM build
+# multi_threaded is enabled for desktop only (below): on the phone, the
+# multithreaded executor's per-system thread handoffs (~9,000/s) cost more
+# CPU than this small game's systems, and pipelined rendering adds a frame
+# of display latency.
+#   bevy_pbr, tonemapping_luts -> the 3D tier for game modules (src/scene3d,
+#                              docs/SDK3D.md): lit/shadowed meshes, skinned
+#                              avatars, bloom and filmic tone mapping (the
+#                              LUTs need ktx2 + zstd). Only a 3D game's
+#                              scene uses them; the 2D path is unchanged.
+bevy = { version = "0.15.2", default-features = false, features = [
+    "android-native-activity",
+    "bevy_asset",
+    "bevy_color",
+    "bevy_core_pipeline",
+    "bevy_pbr",
+    "tonemapping_luts",
+    "bevy_render",
+    "bevy_sprite",
+    "bevy_state",
+    "bevy_text",
+    "bevy_winit",
+    "bevy_audio",
+    "wav",
+    "vorbis",
+    "default_font",
+    "png",
+    "webgl2",
+    "x11"
+] }
+# Embeds the assets/ folder into the binary/APK so no runtime file IO is
+# needed on Android (where Bevy's AssetServer cannot read loose files).
+bevy_embedded_assets = "0.12"
+# Francci's chart engine (music -> stars): the core's music import
+# service and the francci_chart tool.
+dadtainment-chart = { path = "crates/dadtainment-chart" }
+# Pulled in explicitly so the "oboe-shared-stdcxx" feature is enabled for
+# Bevy's audio backend on Android (links against libc++_shared.so).
+cpal = { version = "0.15", features = ["oboe-shared-stdcxx"] }
+yuv = { version = "0.8.19", default-features = false, features = ["fast_mode"] }
+# Replays and recordings of camera frames (src/pose/replay.rs): pure-Rust
+# JPEG decoding and encoding (MIT/Apache-2.0/Zlib).
+zune-jpeg = "0.4"
+jpeg-encoder = "0.6"
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+bevy = { version = "0.15.2", default-features = false, features = ["multi_threaded"] }
+
+# Android: JNI calls from Rust into the framework (the activity's intent,
+# permissions, MediaStore; src/platform/host.rs).
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.21"
+# The pose pipeline (src/pose/rustpipe): the NDK camera (Camera2 C API,
+# AImageReader), sensors, media codecs and hardware buffers, and ONNX
+# Runtime with the QNN execution provider, loaded from the
+# libonnxruntime.so the APK ships (load-dynamic: no second copy; API 29 =
+# ONNX Runtime 1.29). LiteRT is loaded the same way (rustpipe/litert.rs).
+ndk-sys = { version = "0.6", features = ["media", "nativewindow"] }
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic", "api-29", "qnn"] }
+
+# Windows (laptop play, src/pose/desktop): the webcam through Media
+# Foundation and pose tracking on the GPU through ONNX Runtime's DirectML
+# execution provider, in the engine itself. onnxruntime.dll and
+# DirectML.dll are Microsoft's signed builds from their NuGet packages
+# (tools/fetch_onnxruntime.ps1), loaded at run time as the phones load
+# libonnxruntime.so. ONNX Runtime 1.24 is the newest with DirectML: API 24.
+[target.'cfg(windows)'.dependencies]
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic", "api-24", "directml"] }
+windows = { version = "0.58", features = ["Win32_Devices_Display", "Win32_Foundation", "Win32_Media_DirectShow", "Win32_Media_MediaFoundation", "Win32_System_Com", "Win32_System_LibraryLoader", "Win32_System_Performance"] }
+
+# Game modules (src/modules): WebAssembly games run by wasmtime (Apache-2.0,
+# Cranelift compiles them to native code), packaged as zips. Not in the
+# browser build, which would use the browser's own WebAssembly.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+dadtainment-sdk = { path = "crates/dadtainment-sdk" }
+wasmtime = { version = "50", default-features = false, features = ["cranelift", "runtime", "std"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Checks a game's WGSL material against the material contract before it
+# reaches the GPU (a bad shader falls back instead of failing the
+# pipeline): the naga wgpu already builds.
+naga = { version = "23", features = ["wgsl-in"] }
+# The wgpu bevy already builds (no features of its own): its raw Vulkan
+# adapter, read once for the start-up GPU log (src/gpu_timing.rs).
+wgpu = { version = "23", default-features = false }
+
+# Browser build: ahash (via bevy) pulls getrandom 0.3, which refuses to
+# compile for wasm32-unknown-unknown unless the JS backend is enabled —
+# this feature plus RUSTFLAGS --cfg getrandom_backend="wasm_js" (set by
+# a browser build, which is not maintained).
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { version = "0.3", features = ["wasm_js"] }
+
+# The library build is what Android consumes (cdylib for cargo-apk /
+# NativeActivity, staticlib for other embedding scenarios). The rlib lets
+# the desktop binary below reuse the same code.
+[lib]
+name = "dadtainment"
+path = "src/lib.rs"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+# Desktop entry point (Linux native + Windows cross-compile).
+[[bin]]
+name = "dadtainment"
+path = "src/main.rs"
+
+# Francci's chart tool: music file -> chart files (desktop).
+[[bin]]
+name = "francci_chart"
+path = "src/bin/francci_chart.rs"
+
+# Release (phone) build: whole-program optimization across Bevy's crates.
+[profile.release]
+lto = "thin"
+codegen-units = 1
+
+# Size-optimized profile used ONLY by a browser build (not maintained;
+# from GameBase). Native platforms keep the default speed-optimized release.
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z"
+lto = true
+codegen-units = 1
+
+[features]
+# Span profiler that logs where frame time goes (see src/profiler.rs);
+# adds tracing overhead, so only for profiling builds.
+profile = ["bevy/trace"]
+
+# The game module SDK and the vector-art crate it shares with the core.
+[workspace]
+# The other games live in the dadtainment-games repository (../dadtainment-games), built against these
+# crates from this checkout.
+members = ["crates/dadtainment-art", "crates/dadtainment-sdk", "crates/dadtainment-chart", "game-modules/popcorn", "game-modules/test3d"]

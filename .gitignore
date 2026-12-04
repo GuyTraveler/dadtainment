@@ -1,0 +1,75 @@
+# Rust (Cargo.lock is kept: this is an app)
+/target
+**/target
+target-check/
+target-*/
+
+# Installed games and their compiled-code cache (desktop runs)
+/games/
+
+# Game packages: only the built-in Popcorn Party is checked in; the others
+# are built by dadtainment-games' pack.sh into this folder
+/bundled/games/*
+!/bundled/games/popcorn.dadgame
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Gradle and Android build outputs
+.gradle/
+build/
+app/build/
+app/.cxx/
+app/src/main/jniLibs/
+local.properties
+*.apk
+*.aab
+*.apks
+*.idsig
+
+# Signing material
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore.properties
+
+# Native libraries: the APK's runtimes come from Gradle at build time
+*.so
+*.so.*
+*.dll
+*.dylib
+
+# Qualcomm binaries: the QNN runtime arrives through Gradle; the optional
+# Hexagon DSP library (PKLA) is kept locally only (README, "Qualcomm
+# libraries")
+app/src/hexagon-local/
+libQnn*
+*skel*.so
+qairt/
+qnn-sdk/
+
+# Pose model sources and the laptop's float models (built by tools/npu)
+*.task
+tools/pose_onnx/
+
+# Camera recordings, profiles and game saves from desktop runs: personal
+# data, never committed
+recordings/
+/profiles/
+
+# Release and web build outputs
+dist/
+*.dmg
+
+# Logs, editors, OS files
+*.log
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

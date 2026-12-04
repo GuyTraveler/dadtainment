@@ -1,0 +1,19 @@
+[package]
+name = "outline-fonts"
+version = "0.1.0"
+edition = "2024"
+description = "Builds the outline fonts behind the game's outlined labels (assets/PopcornOutline-*.ttf)"
+license = "Apache-2.0"
+publish = false
+
+# Its own workspace: a small tool, not part of the engine's build.
+[workspace]
+
+[dependencies]
+i_overlay = "4"
+ttf-parser = { version = "0.25", default-features = false, features = ["std"] }
+# `compare`: rasterises two fonts' glyphs to check they look the same.
+ab_glyph_rasterizer = "0.1"
+
+[profile.release]
+strip = true

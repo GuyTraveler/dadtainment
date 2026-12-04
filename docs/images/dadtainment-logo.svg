@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 400 400">
+<!-- The DadTainment logo (docs/BRANDING.md): a faceted, built, nerdy dad in a
+     hexagon. The master for the launcher icon (make_icons.sh) and the
+     start-up screen's bust (src/intro.rs uses the same polygons). -->
+<defs>
+<clipPath id="hex"><polygon points="200,14 362,107 362,293 200,386 38,293 38,107"/></clipPath>
+</defs>
+<polygon points="200,14 362,107 362,293 200,386 38,293 38,107" fill="#26262b" stroke="#E8A317" stroke-width="6" stroke-linejoin="round"/>
+<g clip-path="url(#hex)">
+<!-- body -->
+<polygon points="20,400 40,330 120,292 110,400" fill="#57575e"/>
+<polygon points="110,400 120,292 166,278 200,312 200,400" fill="#4a4a51"/>
+<polygon points="40,330 120,292 166,262 168,282" fill="#6c6c73"/>
+<polygon points="380,400 360,330 280,292 290,400" fill="#3a3a40"/>
+<polygon points="290,400 280,292 234,278 200,312 200,400" fill="#333339"/>
+<polygon points="360,330 280,292 234,262 232,282" fill="#48484f"/>
+<path d="M40 330 L120 292 L166 262" fill="none" stroke="#a2a2aa" stroke-width="2"/>
+<path d="M126 352 L196 340" stroke="#7a7a82" stroke-width="2"/>
+<path d="M204 340 L274 352" stroke="#26262b" stroke-width="2"/>
+<!-- neck -->
+<polygon points="168,240 200,242 200,300 166,288" fill="#b4b4b9"/>
+<polygon points="232,240 200,242 200,300 234,288" fill="#929298"/>
+<polygon points="172,254 200,262 228,254 232,268 200,276 168,268" fill="#7c7c82"/>
+<!-- collar and tie -->
+<polygon points="164,272 200,306 186,320 156,286" fill="#ececef"/>
+<polygon points="236,272 200,306 214,320 244,286" fill="#cfcfd4"/>
+<polygon points="191,304 209,304 205,318 195,318" fill="#26262b"/>
+<polygon points="195,318 205,318 213,388 200,400 187,388" fill="#1a1a1e"/>
+<path d="M197 322 L193 384" stroke="#4a4a52" stroke-width="1.5"/>
+<!-- pocket and pens -->
+<polygon points="248,346 290,346 290,380 248,380" fill="#2c2c31"/>
+<polygon points="256,326 260,326 260,348 256,348" fill="#e0e0e4"/>
+<polygon points="267,322 271,322 271,348 267,348" fill="#e0e0e4"/>
+<polygon points="278,328 282,328 282,348 278,348" fill="#e0e0e4"/>
+<!-- ears -->
+<polygon points="128,152 140,150 142,190 132,186" fill="#bdbdc2"/>
+<polygon points="272,152 260,150 258,190 268,186" fill="#9a9aa0"/>
+<!-- face -->
+<polygon points="200,96 244,106 260,150 256,200 250,230 228,254 200,262 172,254 150,230 144,200 140,150 156,106" fill="#d6d6db"/>
+<polygon points="244,106 260,150 256,200 250,230 228,254 236,226 242,196 245,150 236,110" fill="#b4b4ba"/>
+<polygon points="200,158 208,200 200,206" fill="#a0a0a6"/>
+<polygon points="186,226 214,226 212,230 188,230" fill="#55555b"/>
+<path d="M150 230 L172 254 L200 262" fill="none" stroke="#ececf0" stroke-width="2"/>
+<path d="M156 106 L140 150" stroke="#ffffff" stroke-width="1.5"/>
+<!-- hair -->
+<polygon points="136,150 134,112 150,84 184,70 226,68 258,82 268,112 264,150 256,124 240,108 200,104 170,110 150,124 142,150" fill="#2f2f35"/>
+<polygon points="150,84 184,70 226,68 258,82 240,92 200,88 168,96" fill="#45454c"/>
+<polygon points="170,96 206,78 250,84 214,90" fill="#6a6a73"/>
+<path d="M166 110 L158 82" stroke="#1a1a1e" stroke-width="3" stroke-linecap="round"/>
+<!-- brows and glasses -->
+<polygon points="148,138 190,140 190,146 150,144" fill="#2a2a2f"/>
+<polygon points="252,138 210,140 210,146 250,144" fill="#2a2a2f"/>
+<rect x="144" y="150" width="50" height="34" rx="9" fill="#e6e6ea" fill-opacity="0.14" stroke="#0f0f11" stroke-width="8"/>
+<rect x="206" y="150" width="50" height="34" rx="9" fill="#e6e6ea" fill-opacity="0.14" stroke="#0f0f11" stroke-width="8"/>
+<polygon points="194,162 206,162 206,168 194,168" fill="#0f0f11"/>
+<polygon points="130,158 144,160 144,166 130,164" fill="#0f0f11"/>
+<polygon points="270,158 256,160 256,166 270,164" fill="#0f0f11"/>
+<polygon points="152,178 166,156 172,156 158,178" fill="#ffffff" fill-opacity="0.9"/>
+<polygon points="214,178 228,156 232,156 218,178" fill="#ffffff" fill-opacity="0.5"/>
+<!-- amber rim on the shadow side -->
+<path d="M380 400 L360 330 L280 292 L234 262" fill="none" stroke="#E8A317" stroke-width="3" stroke-linejoin="round"/>
+<path d="M256 200 L250 230 L228 254" fill="none" stroke="#E8A317" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M258 82 L268 112 L264 150" fill="none" stroke="#E8A317" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+</svg>

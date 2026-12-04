@@ -1,0 +1,8 @@
+{
+  "id": "popcorn",
+  "title": "Popcorn Party",
+  "subtitle": "1-4 players  -  catch it together",
+  "version": "1.1.0",
+  "protocol": 1,
+  "max_players": 4
+}

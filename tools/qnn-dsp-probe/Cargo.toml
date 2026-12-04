@@ -1,0 +1,18 @@
+[package]
+name = "qnn-dsp-probe"
+version = "0.1.0"
+edition = "2024"
+description = "Runs an ONNX model through ONNX Runtime's QNN execution provider (DSP or HTP backend) or its CPU EP from adb shell, times it and dumps the outputs"
+license = "Apache-2.0"
+publish = false
+
+# Its own workspace: an Android command-line tool, not part of the game.
+[workspace]
+
+[dependencies]
+# The game's version (Cargo.toml at the root), loading the libonnxruntime.so
+# pushed next to the probe.
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic", "api-29", "qnn"] }
+
+[profile.release]
+strip = true

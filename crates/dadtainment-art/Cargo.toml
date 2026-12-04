@@ -1,0 +1,9 @@
+[package]
+name = "dadtainment-art"
+version = "0.1.0"
+edition = "2024"
+description = "DadTainment vector art: shapes as vertex-coloured triangle meshes, shared by the core and game modules"
+license = "Apache-2.0"
+
+[dependencies]
+glam = "0.29"

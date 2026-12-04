@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app has no Java (docs/PLATFORM.md "Rust only"): Android's own
+     NativeActivity loads libdadtainment.so, whose android_main (Rust) is the
+     whole app; src/platform/host.rs does what an activity class would. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Francci's own music: the phone's music library (MediaStore),
+         listed in game (src/platform/music_library.rs). -->
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="true" />
+
+    <!-- Games' spoken lines without a pre-rendered clip use the phone's own
+         text-to-speech engine (src/tts.rs); Android 11+ only lets an app
+         bind to it when it declares it looks for one. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
+    <!-- hasCode stays "true" although the APK has no classes of its own:
+         Android links the uses-native-library libraries below (the NPU's
+         FastRPC) into an app's library namespace only when it has code;
+         with "false" the Hexagon NPU fails ("QNN_DEVICE_ERROR_INVALID_CONFIG"). -->
+    <application
+        android:hasCode="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="DadTainment"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"
+        android:resizeableActivity="true"
+        tools:targetApi="33">
+        <!-- Samsung DeX: full screen, not a window (launch size 0 x 0).
+             Samsung's examples declare it on the application; the activity
+             declares it too. If DeX still opens a window, the game offers
+             FULL SCREEN and tries once by itself (src/platform/dex_window.rs). -->
+        <meta-data
+            android:name="com.samsung.android.dex.launchwidth"
+            android:value="0" />
+        <meta-data
+            android:name="com.samsung.android.dex.launchheight"
+            android:value="0" />
+        <!-- Samsung DeX 3.0+ (keepalive.density below is for older DeX):
+             keep the process when the app moves between the phone and the
+             DeX display. -->
+        <meta-data
+            android:name="com.samsung.android.multidisplay.keep_process_alive"
+            android:value="true" />
+        <!-- FastRPC library used by Qualcomm's runtime to reach the Hexagon NPU. -->
+        <uses-native-library
+            android:name="libcdsprpc.so"
+            android:required="false" />
+        <!-- OpenCL, for LiteRT's GPU delegate (src/pose/rustpipe/litert.rs):
+             without it the delegate falls back to its slower OpenGL backend. -->
+        <uses-native-library
+            android:name="libOpenCL.so"
+            android:required="false" />
+        <!-- Google Tensor's EdgeTPU compiler and runtime (src/pose/rustpipe/edgetpu.rs). -->
+        <uses-native-library
+            android:name="libedgetpu_litert.so"
+            android:required="false" />
+        <activity
+            android:name="android.app.NativeActivity"
+            android:exported="true"
+            android:resizeableActivity="true"
+            android:configChanges="layoutDirection|locale|orientation|keyboardHidden|screenSize|smallestScreenSize|density|keyboard|navigation|screenLayout|uiMode|colorMode|fontScale|touchscreen|mcc|mnc">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="dadtainment" />
+            <!-- Android's own freeform windows (DeX on newer One UI, desktop
+                 windowing): open as big as the screen. Phones ignore it. -->
+            <layout
+                android:defaultWidth="100%"
+                android:defaultHeight="100%"
+                android:gravity="center" />
+            <!-- Samsung DeX: keep the activity alive (no restart) when it
+                 moves between the phone screen and the DeX display. -->
+            <meta-data
+                android:name="com.samsung.android.keepalive.density"
+                android:value="true" />
+            <!-- Samsung DeX: open full screen rather than in a window (a
+                 launch size of 0 x 0). Older DeX versions honour it; DeX on
+                 Android 16 (desktop windowing) opens a window regardless. -->
+            <meta-data
+                android:name="com.samsung.android.dex.launchwidth"
+                android:value="0" />
+            <meta-data
+                android:name="com.samsung.android.dex.launchheight"
+                android:value="0" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>

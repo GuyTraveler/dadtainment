@@ -1,0 +1,12 @@
+[package]
+name = "litert-npu-probe"
+version = "0.1.0"
+edition = "2024"
+description = "Runs a model through LiteRT's CompiledModel API on a phone's NPU (adb shell), times it and checks it against the CPU"
+license = "Apache-2.0"
+publish = false
+
+# Its own workspace: an Android command-line tool, not part of the game.
+[workspace]
+
+[dependencies]

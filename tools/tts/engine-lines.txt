@@ -1,0 +1,17 @@
+# The engine's own spoken prompts (src/tts.rs `lines`), in the guide's voice.
+# Clips go to the top of assets/ (embedded with the engine):
+#   cargo run --release --manifest-path tools/tts/Cargo.toml -- tools/tts/engine-lines.txt assets --flat
+# A test (tts::tests::every_engine_line_has_a_clip) checks this list matches
+# the code and that every line has its clip.
+Stand on a spot and raise a hand to play!
+Hi, Red!
+Hi, Blue!
+Hi, Green!
+Hi, Purple!
+Everyone raise a hand to start!
+What next? Keep playing, or go back?
+Paused. Keep playing, or back to games?
+Paused. Keep playing, or go back?
+Tip the phone down a little, so we can see you better.
+Stand back, so the camera can see you from head to toe.
+The phone is warm, so we're having a little rest. Back in a minute!

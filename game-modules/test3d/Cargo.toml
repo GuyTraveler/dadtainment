@@ -1,0 +1,14 @@
+[package]
+name = "test3d"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+# The 3D tier's engine test (docs/SDK3D.md): every op 32-60 in a few
+# scenes, for screenshots and for checking the engine. Not bundled.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+dadtainment-sdk = { path = "../../crates/dadtainment-sdk" }

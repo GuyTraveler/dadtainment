@@ -1,0 +1,23 @@
+[versions]
+agp = "8.4.0"
+onnxruntime = "1.29.0"
+litert = "1.4.2"
+# LiteRT 2: its CompiledModel runtime and the NPU vendors' dispatch
+# libraries (the NPU route, src/pose/rustpipe/litert_npu.rs).
+litert-npu = "2.3.0"
+# TensorFlow's Hexagon delegate (Apache-2.0): the DSP route for Snapdragon
+# 855/865 in the universal build (src/pose/rustpipe/litert.rs "hexagon").
+tflite-hexagon = "2.16.1"
+
+# Only the engines' native runtimes are used (app/build.gradle takes their
+# .so files out of the packages); the app has no Java.
+[libraries]
+onnxruntime-android-qnn = { group = "com.microsoft.onnxruntime", name = "onnxruntime-android-qnn", version.ref = "onnxruntime" }
+litert = { group = "com.google.ai.edge.litert", name = "litert", version.ref = "litert" }
+litert-gpu = { group = "com.google.ai.edge.litert", name = "litert-gpu", version.ref = "litert" }
+litert-runtime2 = { group = "com.google.ai.edge.litert", name = "litert", version.ref = "litert-npu" }
+tflite-hexagon = { group = "org.tensorflow", name = "tensorflow-lite-hexagon", version.ref = "tflite-hexagon" }
+litert-npu-google-tensor = { group = "com.google.ai.edge.litert", name = "litert-npu-runtime-google-tensor", version.ref = "litert-npu" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }

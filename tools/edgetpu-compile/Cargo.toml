@@ -1,0 +1,16 @@
+[package]
+name = "edgetpu-compile"
+version = "0.1.0"
+edition = "2024"
+description = "Compiles a .tflite into Google Tensor TPU code with the phone's own vendor compiler (run from the adb shell)"
+license = "Apache-2.0"
+
+# Its own workspace: an Android command-line tool, not part of the game's.
+[workspace]
+
+[[bin]]
+name = "edgetpu-compile"
+path = "main.rs"
+
+[profile.release]
+strip = true

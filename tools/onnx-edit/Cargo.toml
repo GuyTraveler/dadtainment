@@ -1,0 +1,22 @@
+[package]
+name = "onnx-edit"
+version = "0.1.0"
+edition = "2024"
+description = "Graph surgery on ONNX models (the NPU model pipeline's editing steps)"
+license = "Apache-2.0"
+publish = false
+
+# Its own workspace: a small tool, not part of the engine's build.
+[workspace]
+
+[dependencies]
+# The TFLite reader for from-tflite (tools/tflite-io).
+tflite-io = { path = "../tflite-io" }
+# Only for fold-shapes and compare: ONNX Runtime, loaded at run time.
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic", "api-24"], optional = true }
+
+[features]
+ort = ["dep:ort"]
+
+[profile.release]
+strip = true

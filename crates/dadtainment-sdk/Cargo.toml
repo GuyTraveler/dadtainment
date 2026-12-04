@@ -1,0 +1,11 @@
+[package]
+name = "dadtainment-sdk"
+version = "0.1.0"
+edition = "2024"
+description = "DadTainment game module SDK: games compiled to WebAssembly, run by the DadTainment core"
+license = "Apache-2.0"
+
+[dependencies]
+dadtainment-art = { path = "../dadtainment-art" }
+# Vec3/Quat/Mat4 for the 3D tier (the same glam as dadtainment-art and Bevy).
+glam = "0.29"

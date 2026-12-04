@@ -1,0 +1,19 @@
+[package]
+name = "onnx-quant"
+version = "0.1.0"
+edition = "2024"
+description = "QDQ quantization of ONNX models for ONNX Runtime's QNN (Hexagon NPU) execution provider"
+license = "Apache-2.0"
+publish = false
+
+# Its own workspace: a small tool, not part of the engine's build.
+[workspace]
+
+[dependencies]
+# Calibration runs the float model: ONNX Runtime, loaded at run time.
+# API 23 so that ONNX Runtime 1.23 (the version the original Python
+# quantizer ran) as well as the engine's newer one can be loaded.
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic", "api-23"] }
+
+[profile.release]
+strip = true

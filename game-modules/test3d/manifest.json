@@ -1,0 +1,8 @@
+{
+  "id": "test3d",
+  "title": "3D Test",
+  "subtitle": "the 3D tier's engine test",
+  "version": "0.1.0",
+  "protocol": 1,
+  "max_players": 4
+}

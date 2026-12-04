@@ -1,0 +1,16 @@
+[package]
+name = "icon-pack"
+version = "0.1.0"
+edition = "2024"
+description = "Scales the rendered DadTainment logo into the Android launcher icons and the Windows .ico"
+license = "Apache-2.0"
+publish = false
+
+# Its own workspace: a small tool, not part of the engine's build.
+[workspace]
+
+[dependencies]
+image = { version = "0.25", default-features = false, features = ["png", "ico"] }
+
+[profile.release]
+strip = true

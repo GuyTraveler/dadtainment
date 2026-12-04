@@ -1,0 +1,62 @@
+# Checks every push to main and every pull request on Linux: formatting,
+# clippy and the test suite of the engine and its workspace (SDK, art,
+# chart crates and Popcorn Party), built for the desktop.
+#
+# Not run here:
+# - the Android APK: it needs the Android SDK/NDK and, for the snapdragon
+#   and universal flavours, Qualcomm's QNN runtime under its own licence
+#   (README, "Qualcomm libraries"); build it locally with buildanddeploy.sh;
+# - Windows webcam play (DirectML) and the phone pose engines, which need
+#   their hardware;
+# - the other games, checked by the dadtainment-games repository's CI.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  # No debug info: keeps the Bevy + wasmtime build inside the runner's disk.
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_PROFILE_TEST_DEBUG: 0
+
+jobs:
+  fmt:
+    name: rustfmt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - run: cargo fmt --all --check
+
+  desktop:
+    name: clippy and tests (Linux desktop)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Bevy's system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libx11-dev libasound2-dev libudev-dev \
+            libwayland-dev libxkbcommon-dev
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Clippy
+        run: cargo clippy --locked --workspace --all-targets
+      - name: Tests
+        run: cargo test --locked --workspace

@@ -1,0 +1,23 @@
+[package]
+name = "pose-eval"
+version = "0.1.0"
+edition = "2024"
+description = "Pose model calibration data, evaluation and scoring for the NPU model pipeline"
+license = "Apache-2.0"
+publish = false
+
+# Its own workspace: a small tool, not part of the engine's build.
+[workspace]
+
+[dependencies]
+# JPEG decoding and encoding: the engine's own crates (MIT/Apache-2.0/Zlib).
+zune-jpeg = "0.4"
+jpeg-encoder = "0.6"
+# Only for the run-* and heads subcommands: ONNX Runtime, loaded at run time.
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic", "api-23"], optional = true }
+
+[features]
+ort = ["dep:ort"]
+
+[profile.release]
+strip = true

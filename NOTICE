@@ -1,0 +1,66 @@
+DadTainment
+Copyright 2026 The DadTainment Authors
+
+This product is licensed under the Apache License, Version 2.0 (see
+LICENSE). It includes or is derived from the third-party components below.
+THIRD_PARTY.md lists every component with its source and licence.
+
+-------------------------------------------------------------------------
+GameBase
+https://github.com/maxfridbe/GameBase
+Licensed under the Apache License, Version 2.0.
+This project started from GameBase; parts of its build scripts and its
+Gradle wrapper are used here, modified.
+
+-------------------------------------------------------------------------
+MediaPipe Pose Landmarker (BlazePose GHUM 3D) models
+Copyright Google LLC
+Licensed under the Apache License, Version 2.0.
+The pose detector and landmark models in app/src/qnn/assets were
+converted to ONNX, pruned and quantized (tools/npu).
+
+-------------------------------------------------------------------------
+MoveNet MultiPose Lightning
+Copyright Google LLC
+Licensed under the Apache License, Version 2.0.
+The MoveNet models in app/src/qnn/assets, app/src/litert/assets,
+app/src/tensor/assets, app/src/universal/assets and tools/litert-int8
+were converted, resized, re-headed, quantized and/or compiled for
+specific accelerators (tools/npu, tools/hexagon, tools/edgetpu).
+
+-------------------------------------------------------------------------
+Kokoro-82M text-to-speech model (used at build time only)
+Licensed under the Apache License, Version 2.0.
+The spoken clips assets/say-*.ogg were generated with it (its int8 ONNX
+export by kokoro-onnx, MIT) and misaki's English lexicons (Apache-2.0),
+by tools/tts (Rust); the first clips came from an earlier tool using the
+same model and lexicons. The model is not distributed.
+
+-------------------------------------------------------------------------
+Lilita One font
+Copyright (c) 2011 Juan Montoreano, with Reserved Font Name "Lilita".
+Licensed under the SIL Open Font License, Version 1.1
+(assets/LilitaOne-OFL.txt).
+assets/PopcornOutline-*.ttf are modified versions of Lilita One, renamed
+as the licence requires and distributed under the same licence.
+
+-------------------------------------------------------------------------
+Archivo Black font
+Copyright 2017 The Archivo Black Project Authors
+Licensed under the SIL Open Font License, Version 1.1
+(assets/ArchivoBlack-OFL.txt).
+
+-------------------------------------------------------------------------
+Fira Mono (Bevy's built-in default font, compiled into the engine)
+Copyright The Mozilla Foundation and Telefonica S.A.
+Licensed under the SIL Open Font License, Version 1.1.
+
+-------------------------------------------------------------------------
+Universal Base Characters (avatar meshes and textures in bundled/avatar)
+by Quaternius, released under CC0 1.0 Universal
+(bundled/avatar/LICENSE-Quaternius-CC0.txt). Credit given as a courtesy.
+
+-------------------------------------------------------------------------
+Rust crates, Android runtimes and other dependencies are fetched at build
+time and are not part of this source tree. Their licences are summarised
+in THIRD_PARTY.md.

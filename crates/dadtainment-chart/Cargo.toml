@@ -1,0 +1,14 @@
+[package]
+name = "dadtainment-chart"
+version = "0.1.0"
+edition = "2024"
+description = "Francci's deterministic music-to-chart engine (core music import, the francci_chart tool and the Francci module)"
+license = "Apache-2.0"
+
+[dependencies]
+# Ogg Vorbis decoding (not needed by the game module, which only parses charts).
+lewton = { version = "0.10", optional = true }
+
+[features]
+default = ["decode"]
+decode = ["dep:lewton"]

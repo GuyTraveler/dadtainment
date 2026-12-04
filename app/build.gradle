@@ -1,0 +1,187 @@
+// Gradle only packages the APK: the app has no Java (Android's own
+// NativeActivity runs libdadtainment.so, built by
+// buildanddeploy.sh with cargo-ndk into src/main/jniLibs). Gradle adds the
+// flavor's native runtimes and models, the resources, and signs.
+plugins {
+    alias(libs.plugins.android.application)
+}
+
+android {
+    namespace 'org.dadtainment.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "org.dadtainment.app"
+        minSdk 30
+        targetSdk 33
+        versionCode 120
+        versionName "0.2.0"
+        ndk {
+            // arm64 only: the pose engines' runtimes (ONNX Runtime QNN,
+            // Hexagon libraries, LiteRT) are packaged for it.
+            abiFilters 'arm64-v8a'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+        // The build to play and measure with: debug signing, not debuggable.
+        play {
+            initWith debug
+            debuggable false
+            matchingFallbacks = ['debug']
+        }
+    }
+    // One APK per accelerator family (docs/PLATFORM.md): each carries only
+    // the runtime and models its phones can use. install.sh picks one.
+    flavorDimensions = ['accelerator']
+    productFlavors {
+        // Qualcomm Hexagon NPU (Galaxy S21 FE, ...): ONNX Runtime QNN.
+        snapdragon { dimension 'accelerator' }
+        // Google Tensor (Pixel 9a, ...): MoveNet on LiteRT (TPU via NNAPI, GPU, CPU).
+        tensor { dimension 'accelerator' }
+        // Anything else: MoveNet on LiteRT (the GPU, else the CPU).
+        generic { dimension 'accelerator' }
+        // Every engine in one APK (to share a single file).
+        universal { dimension 'accelerator' }
+    }
+    // Models are read straight from the APK and game packages are zips:
+    // keep them uncompressed.
+    androidResources {
+        noCompress 'onnx', 'tflite', 'dadgame'
+    }
+    packaging {
+        jniLibs {
+            // Qualcomm's NPU skeleton libraries must exist as files on disk
+            // for the Hexagon DSP loader, so don't keep them in the APK.
+            useLegacyPackaging true
+            // The S21 FE's Snapdragon 888 has a v68 Hexagon NPU: drop the
+            // runtime's libraries for other NPU generations, the GPU and
+            // the older DSP backend (~100 MB); and the runtimes' Java glue.
+            excludes += ['**/libQnnHtpV69*', '**/libQnnHtpV73*', '**/libQnnHtpV75*',
+                         '**/libQnnHtpV79*', '**/libQnnHtpV81*', '**/libQnnGpu.so',
+                         '**/libQnnDsp*', '**/libQnnSaver.so', '**/x86_64/libQnn*',
+                         '**/libonnxruntime4j_jni.so']
+            // Signed DSP code must reach the phone byte for byte: stripping
+            // rewrites its ELF header and the DSP then refuses it ("segment 0
+            // failed signature verification").
+            keepDebugSymbols += ['**/libhexagon_nn_skel*.so']
+        }
+    }
+    sourceSets {
+        // No Java (see the top).
+        all { java.srcDirs = [] }
+        main {
+            // The game's assets live at the repo root and are embedded into
+            // the native library (bevy_embedded_assets). Game packages that
+            // ship with the app: bundled/games/*.dadgame, read through the
+            // AssetManager (src/modules/mod.rs). The launcher icon is a
+            // resource.
+            assets.srcDirs += files('../bundled')
+            res.srcDirs += files('../assets/android-res')
+        }
+        // Models shared by flavors: src/qnn (Hexagon NPU), src/litert.
+        snapdragon {
+            assets.srcDirs += 'src/qnn/assets'
+            jniLibs.srcDirs += "$buildDir/aarNative/snapdragon"
+        }
+        tensor {
+            // + src/tensor/assets (by convention): the TPU code per Tensor
+            // chip for the direct EdgeTPU engine (tools/edgetpu/compile.sh).
+            assets.srcDirs += 'src/litert/assets'
+            jniLibs.srcDirs += "$buildDir/aarNative/tensor"
+        }
+        generic {
+            assets.srcDirs += 'src/litert/assets'
+            jniLibs.srcDirs += "$buildDir/aarNative/generic"
+        }
+        universal {
+            // + src/universal/assets (by convention): the 8-bit MoveNet model
+            // for the Snapdragon 855/865 DSP route (tools/hexagon).
+            assets.srcDirs += ['src/qnn/assets', 'src/litert/assets', 'src/tensor/assets']
+            jniLibs.srcDirs += "$buildDir/aarNative/universal"
+            // Qualcomm's signed hexagon_nn DSP libraries, which the DSP route
+            // needs, are under Qualcomm's PKLA (not redistributable here):
+            // never in git. A
+            // local copy is packaged when present; without it the route
+            // falls back to the GPU.
+            if (file('src/hexagon-local/jniLibs').exists()) {
+                jniLibs.srcDirs += 'src/hexagon-local/jniLibs'
+            }
+        }
+    }
+}
+
+// The engines' native runtimes, taken out of their Maven packages (AARs):
+// only their arm64 .so files go into the APK (the Rust side loads their C
+// APIs at run time), none of their Java.
+//   ONNX Runtime with the Qualcomm QNN execution provider (Hexagon NPU);
+//   brings com.qualcomm.qti:qnn-runtime, which is under Qualcomm's AI Stack
+//   License (LICENSE.pdf in the package), not an open-source license.
+//   LiteRT (Apache-2.0) and its GPU delegate, for Google Tensor and others.
+configurations {
+    snapdragonNative
+    tensorNative
+    genericNative
+    universalNative
+}
+
+dependencies {
+    snapdragonNative libs.onnxruntime.android.qnn
+    tensorNative libs.litert
+    tensorNative libs.litert.gpu
+    genericNative libs.litert
+    genericNative libs.litert.gpu
+    universalNative libs.onnxruntime.android.qnn
+    universalNative libs.litert
+    universalNative libs.litert.gpu
+    // TensorFlow's Hexagon delegate (Apache-2.0: libtensorflowlite_hexagon_jni.so,
+    // libhexagon_interface.so) for the Snapdragon 855/865 DSP route.
+    universalNative libs.tflite.hexagon
+}
+
+['snapdragon', 'tensor', 'generic', 'universal'].each { flavor ->
+    def unpack = tasks.register("unpack${flavor.capitalize()}NativeLibs", Copy) {
+        from {
+            configurations["${flavor}Native"].findAll { it.name.endsWith('.aar') }.collect { zipTree(it) }
+        }
+        include 'jni/arm64-v8a/*.so'
+        eachFile { it.path = "arm64-v8a/${it.name}" }
+        includeEmptyDirs = false
+        into "$buildDir/aarNative/$flavor"
+    }
+    tasks.named('preBuild').configure { dependsOn unpack }
+}
+
+// The NPU route (src/pose/rustpipe/litert_npu.rs): LiteRT 2's runtime
+// (libLiteRt.so) and the NPU vendor's dispatch library, from their own
+// configuration so they don't replace the LiteRT 1 interpreter above (the
+// "litert" package changed its contents in 2.x). Only the dispatch
+// libraries: apps may run NPU code compiled ahead of time but not compile
+// it, so the compiler plugins stay out. Apache-2.0 (Google's Maven).
+configurations {
+    tensorNpuNative
+    universalNpuNative
+}
+
+dependencies {
+    tensorNpuNative libs.litert.runtime2
+    tensorNpuNative libs.litert.npu.google.tensor
+    universalNpuNative libs.litert.runtime2
+    universalNpuNative libs.litert.npu.google.tensor
+}
+
+['tensor', 'universal'].each { flavor ->
+    def unpack = tasks.register("unpack${flavor.capitalize()}NpuLibs", Copy) {
+        from {
+            configurations["${flavor}NpuNative"].findAll { it.name.endsWith('.aar') }.collect { zipTree(it) }
+        }
+        include 'jni/arm64-v8a/libLiteRt.so', 'jni/arm64-v8a/libLiteRtDispatch_*.so'
+        eachFile { it.path = "arm64-v8a/${it.name}" }
+        includeEmptyDirs = false
+        into "$buildDir/aarNpu/$flavor"
+    }
+    tasks.named('preBuild').configure { dependsOn unpack }
+    android.sourceSets[flavor].jniLibs.srcDirs += "$buildDir/aarNpu/$flavor"
+}

@@ -1,0 +1,20 @@
+[package]
+name = "tflite-io"
+version = "0.1.0"
+edition = "2024"
+description = "Reads and writes LiteRT (.tflite) flatbuffer models; densifies them for the NPU model pipeline"
+license = "Apache-2.0"
+publish = false
+
+# Its own workspace: a small tool, not part of the engine's build.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "tflite-io"
+path = "src/main.rs"
+
+[profile.release]
+strip = true
